@@ -1,0 +1,5 @@
+2026/11/24-12:27:43.455 43b0 Creating DB D:\my_products\storage\edge-profile2\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/11/24-12:27:43.531 43b0 Reusing MANIFEST D:\my_products\storage\edge-profile2\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/11/24-12:27:46.203 116c Level-0 table #5: started
+2026/11/24-12:27:46.210 116c Level-0 table #5: 683284 bytes OK
+2026/11/24-12:27:46.217 116c Delete type=0 #3

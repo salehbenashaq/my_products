@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المجموعة — معرض صالح وبابقي</title>
+    <meta name="description" content="معرض صالح وبابقي — مجموعة مختارة من المنتجات الفاخرة.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="http://127.0.0.1:8000/css/app.css">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="storefront-body">
+    <a class="skip-link" href="#main">تجاوز إلى المحتوى</a>
+
+    <header class="site-header" id="siteHeader">
+        <div class="store-bar">
+            <div class="container store-bar__inner">
+                <span class="store-bar__item">
+                    <i class="fa-solid fa-gem" aria-hidden="true"></i>
+                    مجموعة 2026 — قطع منتقاة بعناية
+                </span>
+                <span class="store-bar__item store-bar__item--latin">EST. 2026 · MAISON SALAH &amp; BABQI</span>
+            </div>
+        </div>
+
+        <div class="container site-header__inner">
+            <a class="brand" href="http://127.0.0.1:8000/products" aria-label="معرض صالح وبابقي — الصفحة الرئيسية">
+                <span class="brand__mark" aria-hidden="true">ص</span>
+                <span class="brand__text">
+                    <span class="brand__name">معرض صالح وبابقي</span>
+                    <span class="brand__tag">Maison · منتجات فاخرة</span>
+                </span>
+            </a>
+
+            <nav class="site-nav" aria-label="التنقل الرئيسي">
+                <a href="http://127.0.0.1:8000/products#collection" class="">المجموعة</a>
+                <a href="http://127.0.0.1:8000/products#manifesto">فلسفة الاختيار</a>
+                            </nav>
+
+            <div class="site-actions">
+                <span class="user-pill" title="preview@example.com">
+                    <span class="user-pill__avatar" aria-hidden="true">ض</span>
+                    <span>ضيف المعرض</span>
+                                    </span>
+                <form action="http://127.0.0.1:8000/logout" method="POST">
+                    <input type="hidden" name="_token" value="ISxYXTznM3Rt62ABQ6TKH3ayUbQeOxaINeUhjQes" autocomplete="off">                    <button type="submit" class="icon-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+                        <i class="fas fa-arrow-left-from-bracket" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="container flash-slot">
+                    </div>
+            
+    <section class="hero">
+        <div class="container hero__grid">
+            <div class="hero__copy">
+                <span class="hero__kicker">
+                    <small>EST. 2026</small>
+                    مجموعة 2026
+                </span>
+
+                <h1 class="hero__title">
+                    تفاصيلُ تُروى،<br>
+                    وذوقٌ <span class="hero__accent">يُقتنى</span>.
+                </h1>
+
+                <p class="hero__lead">
+                    من قلب معرض صالح وبابقي، مجموعةٌ منتقاة من القطع التي لا تُشترى مرتين:
+                    حرفةٌ أصيلة، حضورٌ هادئ، وتفاصيل تُلاحَظ ولا تُنسى.
+                </p>
+
+                <div class="hero__actions">
+                    <a href="#collection" class="btn btn--gold">
+                        تصفّح المجموعة <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                    </a>
+                                    </div>
+
+                <dl class="hero__stats">
+                    <div>
+                        <dt>قطعة معروضة</dt>
+                        <dd>4</dd>
+                    </div>
+                    <div>
+                        <dt>فئة</dt>
+                        <dd>4</dd>
+                    </div>
+                    <div>
+                        <dt>سنة التأسيس</dt>
+                        <dd>2026</dd>
+                    </div>
+                </dl>
+
+                <a href="#manifesto" class="hero__cue">
+                    <span class="hero__cue-line" aria-hidden="true"></span>
+                    اكتشف فلسفة الاختيار
+                </a>
+            </div>
+
+            <div class="hero__stage">
+                <div class="hero__portrait">
+                                            <img src="http://127.0.0.1:8000/uploads/products/1764610672_2D Caricature of people reparing a big CPU.jpg" alt="يي">
+                                        <span class="hero__veil" aria-hidden="true"></span>
+                </div>
+
+                <div class="hero__seal" aria-hidden="true">
+                    <span class="hero__seal-mark">ص</span>
+                    <span class="hero__seal-text">MAISON</span>
+                </div>
+
+                                    <div class="hero__float">
+                        <span class="hero__float-icon" aria-hidden="true"><i class="fa-solid fa-gem"></i></span>
+                        <div class="hero__float-body">
+                            <span class="hero__float-label">القطعة الأبرز</span>
+                            <strong>يي</strong>
+                            <span>سيا</span>
+                        </div>
+                    </div>
+                
+                <span class="hero__side" aria-hidden="true">SALAH &amp; BABQI · 2026</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">
+                            <span class="ticker__item">اختيار منتقى</span>
+                <span class="ticker__item">حرفة أصيلة</span>
+                <span class="ticker__item">تفاصيل تُروى</span>
+                <span class="ticker__item">ذوق لا يُشبه</span>
+                <span class="ticker__item">حضورٌ هادئ</span>
+                            <span class="ticker__item">اختيار منتقى</span>
+                <span class="ticker__item">حرفة أصيلة</span>
+                <span class="ticker__item">تفاصيل تُروى</span>
+                <span class="ticker__item">ذوق لا يُشبه</span>
+                <span class="ticker__item">حضورٌ هادئ</span>
+                    </div>
+    </div>
+
+    <section id="manifesto" class="manifesto">
+        <div class="container manifesto__grid">
+            <div class="manifesto__intro" data-reveal>
+                <span class="section-index">01 — الفلسفة</span>
+                <h2 class="manifesto__title">لا نعرض كل شيء،<br>بل ما يستحق <em>أن يُعرض</em>.</h2>
+                <p class="manifesto__text">
+                    في معرض صالح وبابقي، الاختيار هو الحرفة الأولى. نبحث عن القطعة التي تحمل
+                    قصةً في تفاصيلها، وهدوءًا في حضورها، فنمنحها مساحةً لتُرى كما تستحق.
+                </p>
+                <p class="manifesto__signature">
+                    <span aria-hidden="true">ص</span>
+                    معرض صالح وبابقي
+                </p>
+            </div>
+
+            <div class="pillars" data-reveal>
+                <article class="pillar">
+                    <span class="pillar__num" aria-hidden="true">01</span>
+                    <span class="pillar__icon" aria-hidden="true"><i class="fa-solid fa-gem"></i></span>
+                    <div>
+                        <h3>الاختيار</h3>
+                        <p>لا نُضيف قطعة لأنها متوفرة، بل لأنها تستحق أن تُقتنى.</p>
+                    </div>
+                </article>
+                <article class="pillar">
+                    <span class="pillar__num" aria-hidden="true">02</span>
+                    <span class="pillar__icon" aria-hidden="true"><i class="fa-solid fa-hammer"></i></span>
+                    <div>
+                        <h3>الحرفة</h3>
+                        <p>نُقدّر التفاصيل التي تأخذ وقتها في الصنع، وتظهر في اللمسة الأخيرة.</p>
+                    </div>
+                </article>
+                <article class="pillar">
+                    <span class="pillar__num" aria-hidden="true">03</span>
+                    <span class="pillar__icon" aria-hidden="true"><i class="fa-solid fa-feather-pointed"></i></span>
+                    <div>
+                        <h3>الحضور</h3>
+                        <p>قطعٌ هادئة لا تطلب الانتباه، لكنها تترك أثرًا طويلًا.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="collection" class="collection">
+        <div class="container">
+            <div class="collection__head" data-reveal>
+                <div>
+                    <span class="section-index">02 — المجموعة</span>
+                    <h2 class="collection__title">مختارات المعرض</h2>
+                    <p class="collection__intro">
+                        كل قطعة هنا اختيرت لسبب. تصفّح بهدوء، ودع التفاصيل تتحدث.
+                    </p>
+                </div>
+
+                <form method="GET" action="http://127.0.0.1:8000/products" class="search-form" role="search">
+                    <span class="search-form__field">
+                        <label for="name" class="sr-only">اسم المنتج</label>
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input id="name" type="search" name="name" class="input"
+                               value="" placeholder="ابحث عن قطعة...">
+                    </span>
+                    <label for="category_id" class="sr-only">الفئة</label>
+                    <select id="category_id" name="category_id" class="select">
+                        <option value="">كل الفئات</option>
+                                                    <option value="3" >
+                                اثات
+                            </option>
+                                                    <option value="2" >
+                                سيا
+                            </option>
+                                                    <option value="1" >
+                                سيارات
+                            </option>
+                                                    <option value="4" >
+                                مراوح
+                            </option>
+                                            </select>
+                    <button type="submit" class="btn btn--dark">بحث</button>
+                                    </form>
+            </div>
+
+                            <nav class="cat-tabs" aria-label="تصفية حسب الفئة">
+                    <a href="http://127.0.0.1:8000/products"
+                       class="cat-tab is-active">
+                        الكل <span class="cat-tab__count">4</span>
+                    </a>
+                                            <a href="http://127.0.0.1:8000/products?category_id=3"
+                           class="cat-tab ">
+                            اثات
+                        </a>
+                                            <a href="http://127.0.0.1:8000/products?category_id=2"
+                           class="cat-tab ">
+                            سيا
+                        </a>
+                                            <a href="http://127.0.0.1:8000/products?category_id=1"
+                           class="cat-tab ">
+                            سيارات
+                        </a>
+                                            <a href="http://127.0.0.1:8000/products?category_id=4"
+                           class="cat-tab ">
+                            مراوح
+                        </a>
+                                    </nav>
+            
+                            <div class="gallery">
+                                            <article class="piece" data-reveal>
+                            <div class="piece__card">
+                                <div class="piece__media">
+                                                                            <div class="piece__placeholder" aria-hidden="true">
+                                            <span>ص</span>
+                                            <i class="fa-regular fa-image"></i>
+                                        </div>
+                                                                        <span class="piece__tag">سيارات</span>
+                                    <span class="piece__veil" aria-hidden="true"></span>
+                                    <span class="piece__hint">
+                                        <i class="fa-solid fa-gem" aria-hidden="true"></i>
+                                        من مختارات المعرض
+                                    </span>
+                                </div>
+
+                                <div class="piece__body">
+                                    <div class="piece__top">
+                                        <span class="piece__index" aria-hidden="true">01</span>
+                                        <span class="piece__kicker">قطعة منتقاة</span>
+                                    </div>
+                                    <h3 class="piece__name">fhfrs</h3>
+                                    <div class="piece__foot">
+                                        <span class="piece__price">37,474.00 <small>ريال</small></span>
+                                        <span class="piece__cat">سيارات</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="piece" data-reveal>
+                            <div class="piece__card">
+                                <div class="piece__media">
+                                                                            <img src="http://127.0.0.1:8000/uploads/products/1764610672_2D Caricature of people reparing a big CPU.jpg" alt="يي" loading="lazy">
+                                                                        <span class="piece__tag">سيا</span>
+                                    <span class="piece__veil" aria-hidden="true"></span>
+                                    <span class="piece__hint">
+                                        <i class="fa-solid fa-gem" aria-hidden="true"></i>
+                                        من مختارات المعرض
+                                    </span>
+                                </div>
+
+                                <div class="piece__body">
+                                    <div class="piece__top">
+                                        <span class="piece__index" aria-hidden="true">02</span>
+                                        <span class="piece__kicker">قطعة منتقاة</span>
+                                    </div>
+                                    <h3 class="piece__name">يي</h3>
+                                    <div class="piece__foot">
+                                        <span class="piece__price">2,323.00 <small>ريال</small></span>
+                                        <span class="piece__cat">سيا</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="piece" data-reveal>
+                            <div class="piece__card">
+                                <div class="piece__media">
+                                                                            <img src="http://127.0.0.1:8000/uploads/products/1764610643_Screenshot 2025-04-16 195427.png" alt="بىربى" loading="lazy">
+                                                                        <span class="piece__tag">مراوح</span>
+                                    <span class="piece__veil" aria-hidden="true"></span>
+                                    <span class="piece__hint">
+                                        <i class="fa-solid fa-gem" aria-hidden="true"></i>
+                                        من مختارات المعرض
+                                    </span>
+                                </div>
+
+                                <div class="piece__body">
+                                    <div class="piece__top">
+                                        <span class="piece__index" aria-hidden="true">03</span>
+                                        <span class="piece__kicker">قطعة منتقاة</span>
+                                    </div>
+                                    <h3 class="piece__name">بىربى</h3>
+                                    <div class="piece__foot">
+                                        <span class="piece__price">123.00 <small>ريال</small></span>
+                                        <span class="piece__cat">مراوح</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                                            <article class="piece" data-reveal>
+                            <div class="piece__card">
+                                <div class="piece__media">
+                                                                            <img src="http://127.0.0.1:8000/uploads/products/1764610555_Screenshot 2025-04-16 195427.png" alt="يميم" loading="lazy">
+                                                                        <span class="piece__tag">سيارات</span>
+                                    <span class="piece__veil" aria-hidden="true"></span>
+                                    <span class="piece__hint">
+                                        <i class="fa-solid fa-gem" aria-hidden="true"></i>
+                                        من مختارات المعرض
+                                    </span>
+                                </div>
+
+                                <div class="piece__body">
+                                    <div class="piece__top">
+                                        <span class="piece__index" aria-hidden="true">04</span>
+                                        <span class="piece__kicker">قطعة منتقاة</span>
+                                    </div>
+                                    <h3 class="piece__name">يميم</h3>
+                                    <div class="piece__foot">
+                                        <span class="piece__price">12.00 <small>ريال</small></span>
+                                        <span class="piece__cat">سيارات</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                                    </div>
+
+                
+                    </div>
+    </section>
+
+            <section class="spotlight">
+            <span class="spotlight__watermark" aria-hidden="true">ص</span>
+            <div class="container spotlight__grid">
+                <div class="spotlight__media" data-reveal>
+                                            <img src="http://127.0.0.1:8000/uploads/products/1764610643_Screenshot 2025-04-16 195427.png" alt="بىربى">
+                                        <span class="spotlight__frame" aria-hidden="true"></span>
+                    <span class="spotlight__badge">
+                        <i class="fa-solid fa-gem" aria-hidden="true"></i>
+                        قطعة تستحق التوقف
+                    </span>
+                </div>
+
+                <div class="spotlight__copy" data-reveal>
+                    <span class="section-index section-index--light">03 — تحت الضوء</span>
+                    <span class="eyebrow">قطعة مختارة</span>
+                    <h2 class="spotlight__title">بىربى</h2>
+                    <p class="spotlight__lead">
+                        من مجموعة مراوح — قطعةٌ تجمع بين هيبة الحرفة
+                        وهدوء التفاصيل، وتستحق أن تُرى عن قرب قبل أن تُقتنى.
+                    </p>
+
+                    <dl class="spotlight__meta">
+                        <div>
+                            <dt>الفئة</dt>
+                            <dd>مراوح</dd>
+                        </div>
+                        <div>
+                            <dt>السعر</dt>
+                            <dd>123.00 <small>ريال</small></dd>
+                        </div>
+                        <div>
+                            <dt>المجموعة</dt>
+                            <dd>2026</dd>
+                        </div>
+                    </dl>
+
+                    <blockquote class="spotlight__quote">
+                        «القطعة الجيدة لا تعلن عن نفسها، يكفي أن تكون في المكان.»
+                    </blockquote>
+
+                    <a href="#collection" class="btn btn--gold">
+                        شاهد بقية المجموعة <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+    
+    <section class="closing">
+        <div class="container">
+            <div class="closing__card" data-reveal>
+                <span class="closing__mark" aria-hidden="true">ص</span>
+                <div class="closing__copy">
+                    <span class="eyebrow">المجموعة تتجدّد</span>
+                    <h2>قطعةٌ جديدة،<br>في كل زيارة.</h2>
+                    <p>نضيف ما يستحق فقط. عُد قريبًا، أو تصفّح ما وصل الآن.</p>
+                </div>
+                <div class="closing__actions">
+                    <a href="#collection" class="btn btn--dark">تصفّح كل القطع</a>
+                    <a href="#manifesto" class="btn btn--quiet">فلسفة الاختيار</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer class="site-footer">
+        <span class="site-footer__watermark" aria-hidden="true">ص</span>
+        <div class="container">
+            <div class="site-footer__ornament" aria-hidden="true">
+                <span></span>
+                <i class="fa-solid fa-gem"></i>
+                <span></span>
+            </div>
+
+            <div class="site-footer__grid">
+                <div class="site-footer__brand">
+                    <a class="brand" href="http://127.0.0.1:8000/products">
+                        <span class="brand__mark" aria-hidden="true">ص</span>
+                        <span class="brand__text">
+                            <span class="brand__name">معرض صالح وبابقي</span>
+                            <span class="brand__tag">MAISON · منتجات فاخرة</span>
+                        </span>
+                    </a>
+                    <p>مجموعة منتقاة بعناية من القطع الفاخرة، تجمع بين الحرفة الأصيلة والذوق المعاصر.</p>
+                </div>
+
+                <nav class="site-footer__nav" aria-label="روابط التذييل">
+                    <span class="eyebrow">تصفّح</span>
+                    <a href="http://127.0.0.1:8000/products#collection">المجموعة</a>
+                    <a href="http://127.0.0.1:8000/products#manifesto">فلسفة الاختيار</a>
+                                    </nav>
+
+                <div class="site-footer__contact">
+                    <span class="eyebrow">تواصل</span>
+                    <p>للاستفسار عن القطع أو الطلبات الخاصة، يسعدنا خدمتك عبر قنوات المعرض الرسمية.</p>
+                </div>
+            </div>
+
+            <div class="site-footer__bottom">
+                <span>© 2026 معرض صالح وبابقي. جميع الحقوق محفوظة.</span>
+                <span class="site-footer__sign">صُنع بعناية <i class="fa-solid fa-gem" aria-hidden="true"></i></span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var header = document.getElementById('siteHeader');
+            if (!header) return;
+            var onScroll = function () {
+                header.classList.toggle('is-scrolled', window.scrollY > 12);
+            };
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+        })();
+    </script>
+
+        <script>
+        (function () {
+            var items = document.querySelectorAll('[data-reveal]');
+
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(function (el) { el.classList.add('is-visible'); });
+                return;
+            }
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+            items.forEach(function (el) { observer.observe(el); });
+
+            document.querySelectorAll('.search-form select').forEach(function (select) {
+                select.addEventListener('change', function () {
+                    var form = select.form;
+                    if (!form) return;
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+2026-11-24 09:29:46.782: [INFO] CurrentProfilePath: D:\my_products\storage\edge-profile-m\Default
+2026-11-24 09:29:46.783: [INFO] Profiles total count: 1
+2026-11-24 09:29:46.783: [INFO] Profile: name=Profile 1 path=D:\my_products\storage\edge-profile-m\Default lastActive=2026-11-24T09:29:46.764Z
+2026-11-24 09:29:46.783: [INFO] LastUsedProfileDir: D:\my_products\storage\edge-profile-m\Default
+2026-11-24 09:29:46.783: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\my_products\storage\edge-profile-m\Default lastActive=2026-11-24T09:29:46.764Z
+2026-11-24 09:29:46.783: [INFO] OnDoneLoading sync enabled: 0
+2026-11-24 09:29:46.783: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-11-24 09:29:46.783: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-11-24 09:29:46.783: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-11-24 09:29:46.867: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-11-24 09:29:47.125: [INFO] VisibilityChanged: 0
+2026-11-24 09:29:49.684: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-11-24 09:29:49.693: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-11-24 09:29:49.698: [INFO] Primary account changed.
+2026-11-24 09:29:49.698: [INFO] OnPrimaryAccountChanged PrimaryAccountChangeEvent::Type::kSet
+2026-11-24 09:29:49.722: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-11-24 09:29:49.743: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-11-24 09:29:51.386: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1

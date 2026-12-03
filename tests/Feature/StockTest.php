@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class StockTest extends TestCase
@@ -44,6 +45,7 @@ class StockTest extends TestCase
                 'phone' => '0500000000',
                 'city' => 'صنعاء',
                 'address' => 'شارع حدة',
+                'checkout_token' => Str::random(40),
             ]);
     }
 

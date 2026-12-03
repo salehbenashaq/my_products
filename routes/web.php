@@ -62,10 +62,3 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::put('/users/{user}/toggle-role', [UserController::class, 'toggleRole'])->name('users.toggleRole');
 });
-
-// PREVIEW ONLY (temporary)
-Route::get('/__preview', function () {
-    \Illuminate\Support\Facades\Auth::loginUsingId(\App\Models\User::orderBy('id')->value('id'));
-
-    return app(\App\Http\Controllers\ProductController::class)->index(request());
-});

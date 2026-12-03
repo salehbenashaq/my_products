@@ -20,6 +20,7 @@
                     <div class="panel__body">
                         <form action="{{ route('checkout.store') }}" method="POST" class="form-grid">
                             @csrf
+                            <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
 
                             <div class="field">
                                 <label for="customer_name">الاسم الكامل</label>

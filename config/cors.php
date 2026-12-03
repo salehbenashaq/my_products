@@ -19,7 +19,16 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    /*
+    | الأصول المسموح لها باستدعاء الـ API من المتصفح.
+    | الافتراضي هو نطاق المشروع من APP_URL فقط. لنشر نطاق إضافي (أو أكثر)
+    | أضف CORS_ALLOWED_ORIGINS في .env مفصولة بفواصل، مثل:
+    | CORS_ALLOWED_ORIGINS=https://myshop.app,https://admin.myshop.app
+    */
+    'allowed_origins' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('CORS_ALLOWED_ORIGINS', env('APP_URL', 'http://localhost')))
+    ))),
 
     'allowed_origins_patterns' => [],
 

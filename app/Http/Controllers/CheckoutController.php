@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\CheckoutInProgressException;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Order;
-use App\Models\Product;
 use App\Services\Cart;
+use App\Services\OrderPlacer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private Cart $cart)
+    public function __construct(private Cart $cart, private OrderPlacer $orders)
     {
     }
 
@@ -29,11 +31,16 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index');
         }
 
+        // رمز لمرة واحدة: يُستهلك عند أول إرسال، فيمنع النقر المزدوج من إنشاء طلبين.
+        $checkoutToken = Str::random(40);
+        session()->put('checkout.token', $checkoutToken);
+
         return view('checkout.index', [
             'lines' => $this->cart->items(),
             'subtotal' => $this->cart->subtotal(),
             'shipping' => $this->cart->shipping(),
             'total' => $this->cart->total(),
+            'checkoutToken' => $checkoutToken,
         ]);
     }
 
@@ -45,6 +52,7 @@ class CheckoutController extends Controller
             'city' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'checkout_token' => ['required', 'string', 'min:16', 'max:64'],
         ], [
             'customer_name.required' => 'الاسم مطلوب.',
             'phone.required' => 'رقم الجوال مطلوب.',
@@ -52,85 +60,49 @@ class CheckoutController extends Controller
             'address.required' => 'العنوان مطلوب.',
         ]);
 
-        $quantities = $this->cart->contents();
+        $token = (string) $data['checkout_token'];
+        unset($data['checkout_token']);
 
-        if ($quantities === []) {
+        if ($this->cart->isEmpty()) {
             return redirect()
                 ->route('cart.index')
                 ->with('error', 'سلتك فارغة، أضف قطعة قبل تأكيد الطلب.');
         }
 
+        // استهلاك الرمز مرة واحدة: إن سبق إرساله فالطلب الأول هو المعتمد.
+        if (! Cache::add('checkout:token:'.$token, 1, 3600)) {
+            return redirect()
+                ->route('orders.index')
+                ->with('info', 'تم استلام هذا الطلب مسبقًا، ولم يُنشأ طلب جديد.');
+        }
+
         try {
-            $order = DB::transaction(function () use ($data, $quantities) {
-                $products = Product::query()
-                    ->whereIn('id', array_keys($quantities))
-                    ->lockForUpdate()
-                    ->get()
-                    ->keyBy('id');
-
-                $shortages = [];
-                $subtotal = 0.0;
-
-                foreach ($quantities as $productId => $quantity) {
-                    $product = $products->get($productId);
-
-                    if (! $product) {
-                        $shortages[] = '«قطعة رقم '.$productId.'»: حُذفت من المتجر وأُزيلت من سلتك';
-
-                        continue;
-                    }
-
-                    $available = (int) $product->stock;
-
-                    if ($quantity > $available) {
-                        $shortages[] = '«'.$product->name.'»: المتاح '.$available.' فقط وطلبت '.$quantity;
-                    }
-
-                    $subtotal += round((float) $product->price * $quantity, 2);
-                }
-
-                if ($shortages !== []) {
-                    throw new InsufficientStockException($shortages);
-                }
-
-                $subtotal = round($subtotal, 2);
-                $shipping = Cart::shippingFor($subtotal);
-
-                $order = Order::create([
-                    ...$data,
-                    'user_id' => auth()->id(),
-                    'subtotal' => $subtotal,
-                    'shipping' => $shipping,
-                    'total' => round($subtotal + $shipping, 2),
-                    'status' => 'pending',
-                ]);
-
-                foreach ($quantities as $productId => $quantity) {
-                    $product = $products->get($productId);
-
-                    $order->items()->create([
-                        'product_id' => $product->id,
-                        'product_name' => $product->name,
-                        'unit_price' => $product->price,
-                        'quantity' => $quantity,
-                        'line_total' => round((float) $product->price * $quantity, 2),
-                    ]);
-
-                    $product->decrement('stock', $quantity);
-                }
-
-                return $order;
-            });
+            $placed = $this->orders->place(
+                (int) auth()->id(),
+                fn (): array => $this->cart->contents(),
+                $data,
+            );
         } catch (InsufficientStockException $e) {
+            Cache::forget('checkout:token:'.$token);
+
             // إزالة القطع المحذوفة من المتجر حتى لا تمنع المحاولة التالية.
             $this->cart->pruneMissing();
 
             return redirect()
                 ->route('cart.index')
                 ->with('error', $e->getMessage().' راجع السلة وعدّل الكميات ثم أعد المحاولة.');
+        } catch (CheckoutInProgressException $e) {
+            Cache::forget('checkout:token:'.$token);
+
+            return redirect()
+                ->route('cart.index')
+                ->with('info', $e->getMessage());
         }
 
         $this->cart->clear();
+        session()->forget('checkout.token');
+
+        $order = $placed->order;
 
         return redirect()
             ->route('orders.show', $order)

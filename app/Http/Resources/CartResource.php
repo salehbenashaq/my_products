@@ -2,13 +2,13 @@
 
 namespace App\Http\Resources;
 
-use App\Services\ApiCart;
+use App\Services\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CartResource extends JsonResource
 {
-    public function __construct(ApiCart $cart)
+    public function __construct(Cart $cart)
     {
         parent::__construct($cart);
     }
@@ -18,7 +18,7 @@ class CartResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var ApiCart $cart */
+        /** @var Cart $cart */
         $cart = $this->resource;
 
         return [

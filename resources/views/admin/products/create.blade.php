@@ -42,11 +42,26 @@
                     </div>
 
                     <div class="field field--full">
+                        <label for="name_en">اسم المنتج بالإنجليزية <span class="label-optional">(اختياري)</span></label>
+                        <input id="name_en" type="text" name="name_en" class="input @error('name_en') is-invalid @enderror"
+                               value="{{ old('name_en') }}" maxlength="255" placeholder="English product name" dir="ltr">
+                        @error('name_en')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div class="field field--full">
                         <label for="description">الوصف <span class="label-optional">(اختياري)</span></label>
                         <textarea id="description" name="description" rows="4" maxlength="2000"
                                   class="textarea @error('description') is-invalid @enderror"
                                   placeholder="اكتب وصفاً مختصراً للقطعة: الخامة، المقاس، المناسبة...">{{ old('description') }}</textarea>
                         @error('description')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div class="field field--full">
+                        <label for="description_en">الوصف بالإنجليزية <span class="label-optional">(اختياري)</span></label>
+                        <textarea id="description_en" name="description_en" rows="3" maxlength="2000"
+                                  class="textarea @error('description_en') is-invalid @enderror"
+                                  placeholder="English description" dir="ltr">{{ old('description_en') }}</textarea>
+                        @error('description_en')<span class="field__error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="field">
@@ -87,6 +102,15 @@
                         </div>
                         @error('image')<span class="field__error">{{ $message }}</span>@enderror
                         <img id="image-preview" class="image-preview" alt="معاينة الصورة" hidden>
+                    </div>
+
+                    <div class="field field--full">
+                        <label for="images">صور إضافية للمعرض <span class="label-optional">(اختياري — حتى 6)</span></label>
+                        <input id="images" type="file" name="images[]" accept="image/png,image/jpeg,image/webp" multiple
+                               class="@error('images') is-invalid @enderror @error('images.*') is-invalid @enderror">
+                        @error('images')<span class="field__error">{{ $message }}</span>@enderror
+                        @error('images.*')<span class="field__error">{{ $message }}</span>@enderror
+                        <span class="field__hint">تظهر كل صورة في معرض صفحة المنتج.</span>
                     </div>
 
                     <div class="field field--full">

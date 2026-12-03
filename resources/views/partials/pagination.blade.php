@@ -1,9 +1,9 @@
 @if ($paginator->hasPages())
-    <nav class="pagination" aria-label="التنقل بين الصفحات">
+    <nav class="pagination" aria-label="{{ __('ui.pagination') }}">
         @if ($paginator->onFirstPage())
-            <span class="page-link is-disabled">السابق</span>
+            <span class="page-link is-disabled">{{ __('ui.previous') }}</span>
         @else
-            <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">السابق</a>
+            <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('ui.previous') }}</a>
         @endif
 
         @foreach ($elements as $element)
@@ -23,9 +23,9 @@
         @endforeach
 
         @if ($paginator->hasMorePages())
-            <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">التالي</a>
+            <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('ui.next') }}</a>
         @else
-            <span class="page-link is-disabled">التالي</span>
+            <span class="page-link is-disabled">{{ __('ui.next') }}</span>
         @endif
     </nav>
 @endif

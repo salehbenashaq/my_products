@@ -1,0 +1,585 @@
+openapi: 3.0.3
+info:
+  title: API — معرض صالح وبابقي
+  version: 1.0.0
+  description: |
+    واجهة REST لمتجر معرض صالح وبابقي، مبنية على Laravel Sanctum.
+
+    * كل المسارات الحميّة تتطلب ترويسة `Authorization: Bearer <token>`.
+    * توكن المشتري يحمل صلاحية `buyer`، وتوكن المدير يحمل `buyer` و`admin`.
+    * مسارات `/api/admin/*` تتطلب صلاحية `admin` وتُرجع 403 لغير المدير.
+    * إتمام الطلب يقبل ترويسة `Idempotency-Key` لمنع تكرار الطلب.
+servers:
+  - url: http://localhost:8000
+    description: بيئة التطوير المحلية
+tags:
+  - name: Auth
+  - name: Catalog
+  - name: Cart
+  - name: Orders
+  - name: Admin
+
+paths:
+  /api/login:
+    post:
+      tags: [Auth]
+      summary: إصدار توكن Sanctum
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                device_name: { type: string, example: android-app }
+      responses:
+        '201':
+          description: التوكن والصلاحيات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  token_type: { type: string, example: Bearer }
+                  abilities:
+                    type: array
+                    items: { type: string, enum: [buyer, admin] }
+                  user: { $ref: '#/components/schemas/User' }
+        '422':
+          description: بيانات دخول غير صحيحة
+        '429':
+          description: تجاوز حد المحاولات (6 في الدقيقة)
+
+  /api/me:
+    get:
+      tags: [Auth]
+      summary: بيانات المستخدم الحالي
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: بيانات المستخدم
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/logout:
+    post:
+      tags: [Auth]
+      summary: إبطال التوكن الحالي
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: تم تسجيل الخروج }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/products:
+    get:
+      tags: [Catalog]
+      summary: قائمة المنتجات مع بحث وفلترة وترتيب
+      security: []
+      parameters:
+        - name: name
+          in: query
+          schema: { type: string }
+        - name: category_id
+          in: query
+          schema: { type: integer }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, price_asc, price_desc, name]
+            default: newest
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: صفحة منتجات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Product' }
+                  meta:
+                    type: object
+                    properties:
+                      current_page: { type: integer }
+                      last_page: { type: integer }
+                      per_page: { type: integer }
+                      total: { type: integer }
+
+  /api/products/{id}:
+    get:
+      tags: [Catalog]
+      summary: تفاصيل منتج
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: المنتج
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Product' }
+        '404': { description: المنتج غير موجود }
+
+  /api/categories:
+    get:
+      tags: [Catalog]
+      summary: الفئات مع عدد المنتجات
+      security: []
+      responses:
+        '200':
+          description: قائمة الفئات
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    name: { type: string }
+                    products_count: { type: integer }
+
+  /api/cart:
+    get:
+      tags: [Cart]
+      summary: محتوى السلة مع الإجماليات
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: السلة
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Cart' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    delete:
+      tags: [Cart]
+      summary: إفراغ السلة
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: تم إفراغ السلة }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/cart/items:
+    post:
+      tags: [Cart]
+      summary: إضافة قطعة إلى السلة
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id]
+              properties:
+                product_id: { type: integer }
+                quantity: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '201':
+          description: السلة بعد الإضافة
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Cart' }
+        '422': { description: الكمية تتجاوز المخزون }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/cart/items/{product_id}:
+    patch:
+      tags: [Cart]
+      summary: تعديل كمية قطعة
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 0, maximum: 99 }
+      responses:
+        '200': { description: السلة بعد التعديل }
+        '422': { description: الكمية تتجاوز المخزون }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    delete:
+      tags: [Cart]
+      summary: حذف قطعة من السلة
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: السلة بعد الحذف }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/orders:
+    get:
+      tags: [Orders]
+      summary: طلبات المستخدم الحالي
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: صفحة طلبات
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Orders]
+      summary: تحويل سلة المستخدم إلى طلب
+      description: |
+        الكميات تُقرأ داخل قفل المستخدم ثم تُفرَّغ السلة داخل المعاملة نفسها.
+        مع ترويسة `Idempotency-Key` تُرجع إعادة الإرسال الطلب الأصلي بحالة 200 بدل 201.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_name, phone, city, address]
+              properties:
+                customer_name: { type: string, maxLength: 120 }
+                phone: { type: string, maxLength: 32 }
+                city: { type: string, maxLength: 120 }
+                address: { type: string, maxLength: 500 }
+                notes: { type: string, maxLength: 1000, nullable: true }
+                coupon_code: { type: string, maxLength: 50, nullable: true, example: SAVE10 }
+      responses:
+        '201':
+          description: أُنشئ الطلب
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Order' }
+        '200': { description: أُعيد الطلب الأصلي لنفس مفتاح Idempotency }
+        '409': { description: طلب آخر لنفس المستخدم قيد المعالجة }
+        '422':
+          description: سلة فارغة، أو مخزون غير كافٍ، أو كود خصم غير صالح
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/orders/{id}:
+    get:
+      tags: [Orders]
+      summary: تفاصيل طلب يملكه المستخدم
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: الطلب
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Order' }
+        '403': { description: الطلب يخص مستخدمًا آخر }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/admin/stats:
+    get:
+      tags: [Admin]
+      summary: إحصاءات المتجر
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: الأرقام الحالية
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      revenue: { type: number }
+                      month_revenue: { type: number }
+                      orders:
+                        type: object
+                        properties:
+                          total: { type: integer }
+                          by_status:
+                            type: object
+                            additionalProperties: { type: integer }
+                      products: { type: integer }
+                      users: { type: integer }
+                      pending_reviews: { type: integer }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/orders:
+    get:
+      tags: [Admin]
+      summary: كل الطلبات
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, confirmed, shipped, completed, cancelled]
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 15 }
+      responses:
+        '200': { description: صفحة طلبات }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/orders/{id}/status:
+    put:
+      tags: [Admin]
+      summary: تحديث حالة طلب
+      description: إلغاء الطلب يعيد كميته إلى المخزون مرة واحدة، ويُرسل بريد إشعار للعميل.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, confirmed, shipped, completed, cancelled]
+      responses:
+        '200': { description: الطلب بعد التحديث }
+        '422': { description: الطلب ملغي ولا يمكن تغيير حالته }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/products:
+    get:
+      tags: [Admin]
+      summary: منتجات الإدارة (بحث وتصفيح)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: name
+          in: query
+          schema: { type: string }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 15 }
+      responses:
+        '200': { description: صفحة منتجات }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: إضافة منتج
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '201':
+          description: المنتج بعد الإنشاء
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Product' }
+        '422': { description: بيانات غير صحيحة }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/products/{id}:
+    put:
+      tags: [Admin]
+      summary: تعديل منتج
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '200': { description: المنتج بعد التعديل }
+        '422': { description: بيانات غير صحيحة }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Admin]
+      summary: حذف منتج
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: تم الحذف }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  responses:
+    Unauthenticated:
+      description: توكن مفقود أو منتهٍ (401)
+    Forbidden:
+      description: التوكن لا يحمل صلاحية admin (403)
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        is_admin: { type: boolean }
+
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        price: { type: number }
+        stock: { type: integer }
+        in_stock: { type: boolean }
+        image_url: { type: string, nullable: true }
+        images:
+          type: array
+          items: { type: string }
+        category:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            name: { type: string }
+        created_at: { type: string, format: date-time }
+
+    ProductInput:
+      type: object
+      required: [name, price, stock, category_id]
+      properties:
+        name: { type: string, maxLength: 255 }
+        description: { type: string, maxLength: 2000, nullable: true }
+        price: { type: number, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        category_id: { type: integer }
+
+    Cart:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: { type: integer }
+              name: { type: string }
+              unit_price: { type: number }
+              quantity: { type: integer }
+              line_total: { type: number }
+              stock: { type: integer }
+              image_url: { type: string, nullable: true }
+        count: { type: integer }
+        subtotal: { type: number }
+        shipping: { type: number }
+        total: { type: number }
+        free_shipping_threshold: { type: number }
+        currency: { type: string, example: SAR }
+
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, completed, cancelled]
+        status_label: { type: string }
+        customer:
+          type: object
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            city: { type: string }
+            address: { type: string }
+            notes: { type: string, nullable: true }
+        subtotal: { type: number }
+        discount: { type: number }
+        coupon_code: { type: string, nullable: true }
+        shipping: { type: number }
+        total: { type: number }
+        items_count: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_name: { type: string }
+              unit_price: { type: number }
+              quantity: { type: integer }
+              line_total: { type: number }
+        created_at: { type: string, format: date-time }

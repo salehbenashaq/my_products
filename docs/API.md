@@ -320,3 +320,33 @@ curl -s -X POST $BASE/logout -H "Authorization: Bearer $TOKEN"
 ```
 
 > ملاحظة: على Windows/Git Bash، أرسل الطلبات التي تحتوي نصًا عربيًا من ملف UTF-8 باستخدام `--data-binary @payload.json`، لأن ترميز الطرفية قد يفسد المحارف.
+
+## حدود الاستخدام والتشغيل الآمن
+
+- `POST /api/login` محدود بـ 6 محاولات في الدقيقة، و`POST /checkout` في الموقع بـ 10 في الدقيقة.
+- `POST /api/orders` يقبل `Idempotency-Key` لإرجاع نفس الطلب (200) بدل إنشاء طلب ثانٍ.
+- قبل النشر: `APP_DEBUG=false` و`APP_ENV=production`، وضبط `APP_URL` و`CORS_ALLOWED_ORIGINS`، وتشغيل `php artisan config:cache`.
+
+## كود الخصم
+
+أضف `coupon_code` إلى جسم `POST /api/orders` (اختياري). يُحسب الخصم على المجموع الفرعي،
+ويظهر في الحقلين `discount` و`coupon_code` في الطلب. كود غير موجود أو منتهٍ أو مستنفد
+أو أقل من الحد الأدنى يُرجع `422` مع `errors.coupon_code`، ولا يُنشَأ طلب.
+
+## API الإدارة (Sanctum + Abilities)
+
+تسجيل الدخول يعطي المدير توكنًا بصلاحيات `['buyer', 'admin']`، والمشتري `['buyer']`.
+كل مسارات `/api/admin/*` تتطلب `abilities:admin` وتُرجع `403` لأي توكن آخر.
+
+| المسار | الوصف |
+| --- | --- |
+| `GET /api/admin/stats` | الإيرادات الشهرية والإجمالية، الطلبات حسب الحالة، عدد المنتجات والمستخدمين |
+| `GET /api/admin/orders` | كل الطلبات، مع فلتر `status` وتصفيح |
+| `GET /api/admin/orders/{id}` | تفاصيل طلب لأي عميل |
+| `PUT /api/admin/orders/{id}/status` | تحديث الحالة؛ الإلغاء يعيد المخزون مرة واحدة ويرسل بريدًا |
+| `GET /api/admin/products` | منتجات الإدارة مع بحث وتصفيح |
+| `POST /api/admin/products` | إضافة منتج |
+| `PUT /api/admin/products/{id}` | تعديل منتج |
+| `DELETE /api/admin/products/{id}` | حذف منتج |
+
+المواصفة الكاملة القابلة للاستيراد في Swagger/Postman: [`docs/openapi.yaml`](openapi.yaml).

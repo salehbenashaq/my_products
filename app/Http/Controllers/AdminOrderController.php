@@ -3,14 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\Product;
+use App\Services\OrderStatusUpdater;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminOrderController extends Controller
 {
+    public function __construct(private OrderStatusUpdater $statuses)
+    {
+    }
+
     public function index(): View
     {
         $orders = Order::query()
@@ -30,39 +34,22 @@ class AdminOrderController extends Controller
             'status' => ['required', 'string', 'in:'.implode(',', array_keys(Order::STATUSES))],
         ]);
 
-        $status = $validated['status'];
-        $previous = $order->status;
+        try {
+            $changed = $this->statuses->update($order, $validated['status']);
+        } catch (DomainException $e) {
+            return redirect()
+                ->route('admin.orders.index')
+                ->with('error', $e->getMessage());
+        }
 
-        if ($previous === $status) {
+        if (! $changed) {
             return redirect()
                 ->route('admin.orders.index')
                 ->with('info', 'الطلب #'.$order->id.' بالحالة نفسها بالفعل.');
         }
 
-        if ($previous === 'cancelled') {
-            return redirect()
-                ->route('admin.orders.index')
-                ->with('error', 'الطلب #'.$order->id.' ملغي، ولا يمكن تغيير حالته حتى لا تختلّ الكميات.');
-        }
-
-        DB::transaction(function () use ($order, $status, $previous) {
-            if ($status === 'cancelled') {
-                $order->load('items');
-
-                foreach ($order->items as $item) {
-                    if ($item->product_id) {
-                        Product::query()
-                            ->whereKey($item->product_id)
-                            ->increment('stock', $item->quantity);
-                    }
-                }
-            }
-
-            $order->update(['status' => $status]);
-        });
-
         return redirect()
             ->route('admin.orders.index')
-            ->with('success', 'تم تحديث حالة الطلب #'.$order->id.' إلى «'.$order->statusLabel().'».'); 
+            ->with('success', 'تم تحديث حالة الطلب #'.$order->id.' إلى «'.$order->fresh()->statusLabel().'».');
     }
 }

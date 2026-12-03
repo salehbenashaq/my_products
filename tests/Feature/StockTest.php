@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -36,10 +37,20 @@ class StockTest extends TestCase
         ]);
     }
 
+    private function seedCart(User $user, int $productId, int $quantity): void
+    {
+        CartItem::create([
+            'user_id' => $user->id,
+            'product_id' => $productId,
+            'quantity' => $quantity,
+        ]);
+    }
+
     private function placeOrder(User $user, int $productId, int $quantity)
     {
+        $this->seedCart($user, $productId, $quantity);
+
         return $this->actingAs($user)
-            ->withSession(['cart.items' => [$productId => $quantity]])
             ->post(route('checkout.store'), [
                 'customer_name' => 'مشترٍ',
                 'phone' => '0500000000',
@@ -79,33 +90,37 @@ class StockTest extends TestCase
         $this->assertSame(2, $product->fresh()->stock);
 
         $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 3]])
             ->get(route('cart.index'))
             ->assertOk()
             ->assertSee('المتاح 2 فقط');
 
         $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 3]])
             ->get(route('checkout.create'))
             ->assertRedirect(route('cart.index'));
     }
 
-    public function test_deleted_product_is_reported_and_removed_from_cart(): void
+    public function test_deleting_a_product_removes_it_from_the_shared_cart(): void
     {
         $user = $this->makeUser();
         $product = $this->makeProduct(5);
-        $productId = $product->id;
+
+        $this->seedCart($user, $product->id, 1);
 
         $product->delete();
 
-        $response = $this->placeOrder($user, $productId, 1);
+        // السلة الآن جدول واحد مرتبط بمفتاح خارجي: حذف المنتج يحذفه من كل السلال.
+        $this->assertSame(0, CartItem::where('user_id', $user->id)->count());
+
+        $response = $this->actingAs($user)->post(route('checkout.store'), [
+            'customer_name' => 'مشترٍ',
+            'phone' => '0500000000',
+            'city' => 'صنعاء',
+            'address' => 'شارع حدة',
+            'checkout_token' => Str::random(40),
+        ]);
 
         $response->assertRedirect(route('cart.index'));
-        $response->assertSessionHas('error', function (string $message) use ($productId) {
-            return str_contains($message, 'قطعة رقم '.$productId)
-                && str_contains($message, 'حُذفت من المتجر');
-        });
-        $response->assertSessionMissing('cart.items');
+        $response->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'سلتك فارغة'));
 
         $this->assertSame(0, Order::where('user_id', $user->id)->count());
     }

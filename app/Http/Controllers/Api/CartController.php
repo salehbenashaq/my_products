@@ -7,7 +7,7 @@ use App\Http\Requests\Api\StoreCartItemRequest;
 use App\Http\Requests\Api\UpdateCartItemRequest;
 use App\Http\Resources\CartResource;
 use App\Models\Product;
-use App\Services\ApiCart;
+use App\Services\Cart;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,7 +15,7 @@ class CartController extends Controller
 {
     public function index(Request $request): CartResource
     {
-        $cart = new ApiCart($request->user());
+        $cart = Cart::forUser($request->user());
 
         $cart->pruneMissing();
 
@@ -24,7 +24,7 @@ class CartController extends Controller
 
     public function store(StoreCartItemRequest $request): CartResource|JsonResponse
     {
-        $cart = new ApiCart($request->user());
+        $cart = Cart::forUser($request->user());
 
         /** @var Product $product */
         $product = Product::query()->findOrFail($request->integer('product_id'));
@@ -45,7 +45,7 @@ class CartController extends Controller
 
     public function update(UpdateCartItemRequest $request, Product $product): CartResource|JsonResponse
     {
-        $cart = new ApiCart($request->user());
+        $cart = Cart::forUser($request->user());
         $quantity = $request->integer('quantity');
 
         if ($quantity > (int) $product->stock) {
@@ -62,7 +62,7 @@ class CartController extends Controller
 
     public function destroy(Request $request, Product $product): CartResource
     {
-        $cart = new ApiCart($request->user());
+        $cart = Cart::forUser($request->user());
 
         $cart->remove($product->id);
 
@@ -71,7 +71,7 @@ class CartController extends Controller
 
     public function clear(Request $request): JsonResponse
     {
-        $cart = new ApiCart($request->user());
+        $cart = Cart::forUser($request->user());
         $cart->clear();
 
         return response()->json([

@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Exceptions\CheckoutInProgressException;
 use App\Exceptions\InsufficientStockException;
+use App\Exceptions\InvalidCouponException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\CheckoutRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
-use App\Services\ApiCart;
+use App\Services\Cart;
 use App\Services\OrderPlacer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,7 +52,7 @@ class OrderController extends Controller
      */
     public function store(CheckoutRequest $request): JsonResponse
     {
-        $cart = new ApiCart($request->user());
+        $cart = Cart::forUser($request->user());
         $data = $request->validated();
 
         try {
@@ -73,6 +74,11 @@ class OrderController extends Controller
             return response()->json([
                 'message' => $e->getMessage(),
             ], 409)->header('Retry-After', '1');
+        } catch (InvalidCouponException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => ['coupon_code' => [$e->getMessage()]],
+            ], 422);
         }
 
         $placed->order->load('items');

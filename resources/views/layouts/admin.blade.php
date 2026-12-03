@@ -26,6 +26,10 @@
 
             <nav class="admin-nav" aria-label="تنقل لوحة الإدارة">
                 <span class="admin-nav__label">الإدارة</span>
+                <a href="{{ route('admin.stats.index') }}" class="{{ request()->routeIs('admin.stats.*') ? 'is-active' : '' }}">
+                    <i class="fas fa-chart-line" aria-hidden="true"></i>
+                    <span>الإحصاءات</span>
+                </a>
                 <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'is-active' : '' }}">
                     <i class="fas fa-boxes-stacked" aria-hidden="true"></i>
                     <span>المنتجات</span>
@@ -37,6 +41,14 @@
                 <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'is-active' : '' }}">
                     <i class="fas fa-receipt" aria-hidden="true"></i>
                     <span>الطلبات</span>
+                </a>
+                <a href="{{ route('admin.reviews.index') }}" class="{{ request()->routeIs('admin.reviews.*') ? 'is-active' : '' }}">
+                    <i class="fas fa-star" aria-hidden="true"></i>
+                    <span>التقييمات</span>
+                </a>
+                <a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.*') ? 'is-active' : '' }}">
+                    <i class="fas fa-tags" aria-hidden="true"></i>
+                    <span>الكوبونات</span>
                 </a>
                 <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
                     <i class="fas fa-user-shield" aria-hidden="true"></i>

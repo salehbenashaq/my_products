@@ -36,11 +36,25 @@
                     </div>
 
                     <div class="field field--full">
+                        <label for="name_en">اسم المنتج بالإنجليزية <span class="label-optional">(اختياري)</span></label>
+                        <input id="name_en" type="text" name="name_en" class="input @error('name_en') is-invalid @enderror"
+                               value="{{ old('name_en', $product->name_en) }}" maxlength="255" dir="ltr">
+                        @error('name_en')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div class="field field--full">
                         <label for="description">الوصف <span class="label-optional">(اختياري)</span></label>
                         <textarea id="description" name="description" rows="4" maxlength="2000"
                                   class="textarea @error('description') is-invalid @enderror"
                                   placeholder="اكتب وصفاً مختصراً للقطعة: الخامة، المقاس، المناسبة...">{{ old('description', $product->description) }}</textarea>
                         @error('description')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div class="field field--full">
+                        <label for="description_en">الوصف بالإنجليزية <span class="label-optional">(اختياري)</span></label>
+                        <textarea id="description_en" name="description_en" rows="3" maxlength="2000"
+                                  class="textarea @error('description_en') is-invalid @enderror" dir="ltr">{{ old('description_en', $product->description_en) }}</textarea>
+                        @error('description_en')<span class="field__error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="field">
@@ -83,6 +97,14 @@
                     </div>
 
                     <div class="field field--full">
+                        <label for="images">إضافة صور للمعرض <span class="label-optional">(اختياري — حتى 6)</span></label>
+                        <input id="images" type="file" name="images[]" accept="image/png,image/jpeg,image/webp" multiple
+                               class="@error('images') is-invalid @enderror @error('images.*') is-invalid @enderror">
+                        @error('images')<span class="field__error">{{ $message }}</span>@enderror
+                        @error('images.*')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div class="field field--full">
                         <div class="form-actions">
                             <button type="submit" class="btn btn--gold">
                                 <i class="fas fa-check" aria-hidden="true"></i> حفظ التعديلات
@@ -107,6 +129,31 @@
                     </div>
                 @endif
                 <p class="field__hint field__hint--spaced">تُستبدل الصورة فقط عند اختيار ملف جديد.</p>
+            </div>
+
+            <div class="panel__head">
+                <h2 class="panel__title">معرض الصور</h2>
+                <span class="panel__hint">{{ $product->images->count() }} صورة</span>
+            </div>
+            <div class="panel__body">
+                @if($product->images->isEmpty())
+                    <p class="field__hint">لا توجد صور إضافية. أضفها من حقل «إضافة صور للمعرض».</p>
+                @else
+                    <div class="product-gallery product-gallery--admin">
+                        @foreach($product->images as $image)
+                            <figure class="product-gallery__item">
+                                @if($image->url())
+                                    <img src="{{ $image->url() }}" alt="{{ $product->name }} — صورة {{ $loop->iteration }}">
+                                @endif
+                                <form action="{{ route('admin.products.images.destroy', [$product, $image]) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn--quiet btn--sm">حذف</button>
+                                </form>
+                            </figure>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </aside>
     </div>

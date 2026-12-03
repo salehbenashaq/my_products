@@ -4,12 +4,17 @@ namespace App\Services;
 
 use App\Exceptions\CheckoutInProgressException;
 use App\Exceptions\InsufficientStockException;
+use App\Exceptions\InvalidCouponException;
+use App\Mail\OrderPlacedMail;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\PlacedOrder;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * نقطة واحدة لإنشاء الطلب وخصم المخزون، يستخدمها الموقع (سلة الجلسة) والـ API (سلة الداتابيز).
@@ -61,6 +66,8 @@ class OrderPlacer
                         Cache::put($cacheKey, $order->getKey(), self::IDEMPOTENCY_TTL);
                     }
 
+                    $this->sendPlacedMail($order);
+
                     return new PlacedOrder($order);
                 });
         } catch (LockTimeoutException) {
@@ -82,7 +89,7 @@ class OrderPlacer
             );
 
             if ($quantities === []) {
-                throw new InsufficientStockException(['سلتك فارغة، أضف قطعة واحدة على الأقل قبل إتمام الطلب']);
+                throw new InsufficientStockException([__('ui.messages.cart_empty')]);
             }
 
             // ترتيب ثابت للمعرّفات: معاملتان تشملان نفس القطع يقفلان الصفوف بالترتيب ذاته فلا تتصادم.
@@ -100,7 +107,7 @@ class OrderPlacer
                 $product = $products->get($productId);
 
                 if (! $product) {
-                    $shortages[] = '«قطعة رقم '.$productId.'»: حُذفت من المتجر وأُزيلت من سلتك';
+                    $shortages[] = __('ui.messages.product_missing', ['id' => $productId]);
 
                     continue;
                 }
@@ -108,7 +115,11 @@ class OrderPlacer
                 $available = (int) $product->stock;
 
                 if ($quantity > $available) {
-                    $shortages[] = '«'.$product->name.'»: المتاح '.$available.' فقط وطلبت '.$quantity;
+                    $shortages[] = __('ui.messages.product_shortage', [
+                        'name' => $product->name,
+                        'available' => $available,
+                        'requested' => $quantity,
+                    ]);
                 }
 
                 $subtotal += round((float) $product->price * $quantity, 2);
@@ -121,12 +132,17 @@ class OrderPlacer
             $subtotal = round($subtotal, 2);
             $shipping = Cart::shippingFor($subtotal);
 
+            $coupon = $this->resolveCoupon($data, $subtotal, $userId);
+            $discount = $coupon !== null ? $coupon->discountFor($subtotal) : 0.0;
+
             $order = Order::create([
                 ...$data,
                 'user_id' => $userId,
+                'coupon_code' => $coupon?->code,
+                'discount' => $discount,
                 'subtotal' => $subtotal,
                 'shipping' => $shipping,
-                'total' => round($subtotal + $shipping, 2),
+                'total' => round(max(0, $subtotal - $discount) + $shipping, 2),
                 'status' => 'pending',
             ]);
 
@@ -149,9 +165,13 @@ class OrderPlacer
 
                 if ($affected === 0) {
                     throw new InsufficientStockException([
-                        '«'.$product->name.'»: تغيّر المخزون أثناء إتمام الطلب، أعد المحاولة',
+                        __('ui.messages.stock_changed', ['name' => $product->name]),
                     ]);
                 }
+            }
+
+            if ($coupon !== null) {
+                $coupon->increment('used_count');
             }
 
             if ($withinTransaction !== null) {
@@ -160,5 +180,58 @@ class OrderPlacer
 
             return $order;
         }, 3);
+    }
+
+    /**
+     * يحلّ كود الخصم داخل المعاملة (مع قفل الصف)، ويحذفه من بيانات التوصيل.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveCoupon(array &$data, float $subtotal, int $userId): ?Coupon
+    {
+        $code = isset($data['coupon_code']) && is_string($data['coupon_code'])
+            ? trim($data['coupon_code'])
+            : '';
+
+        unset($data['coupon_code']);
+
+        if ($code === '') {
+            return null;
+        }
+
+        $coupon = Coupon::query()->where('code', $code)->lockForUpdate()->first();
+
+        if (! $coupon) {
+            throw new InvalidCouponException(__('ui.messages.coupon_missing'));
+        }
+
+        if (($reason = $coupon->rejectionReason($subtotal)) !== null) {
+            throw new InvalidCouponException($reason);
+        }
+
+        if ($coupon->per_user_limit !== null
+            && $coupon->usageCountForUser($userId) >= $coupon->per_user_limit) {
+            throw new InvalidCouponException(__('ui.messages.coupon_user_limit'));
+        }
+
+        return $coupon;
+    }
+
+    /**
+     * البريد لا يوقف الطلب: إن فشل الإرسال يُسجَّل التحذير ويُكمل العميل.
+     */
+    private function sendPlacedMail(Order $order): void
+    {
+        $email = $order->user?->email;
+
+        if (! $email) {
+            return;
+        }
+
+        try {
+            Mail::to($email)->send(new OrderPlacedMail($order->loadMissing('items')));
+        } catch (\Throwable $e) {
+            Log::warning('تعذّر إرسال بريد الطلب #'.$order->id.': '.$e->getMessage());
+        }
     }
 }

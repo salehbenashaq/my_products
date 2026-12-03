@@ -12,7 +12,16 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('db:backup', ['--keep-days' => 7])
+            ->dailyAt('01:30')
+            ->onOneServer();
+
+        // تحرير المخزون المحجوز: معطّل افتراضيًا حتى تُحدَّد سياسة الطلبات المعلقة.
+        if ($days = config('store.orders.expire_pending_days')) {
+            $schedule->command('orders:expire-pending', ['--days' => (int) $days])
+                ->dailyAt('03:00')
+                ->onOneServer();
+        }
     }
 
     /**

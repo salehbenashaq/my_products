@@ -11,6 +11,6 @@ class CheckoutInProgressException extends RuntimeException
 {
     public function __construct()
     {
-        parent::__construct('طلبك السابق ما زال قيد المعالجة، انتظر لحظة ثم أعد المحاولة.');
+        parent::__construct(__('ui.messages.order_in_progress'));
     }
 }

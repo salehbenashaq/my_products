@@ -14,6 +14,6 @@ class InsufficientStockException extends RuntimeException
      */
     public function __construct(public readonly array $details)
     {
-        parent::__construct('تعذّر إتمام الطلب: '.implode('، ', $details).'.');
+        parent::__construct(__('ui.messages.stock_failed', ['details' => implode(', ', $details)]));
     }
 }

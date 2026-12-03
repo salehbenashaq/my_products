@@ -23,6 +23,8 @@ class Order extends Model
         'city',
         'address',
         'notes',
+        'coupon_code',
+        'discount',
         'subtotal',
         'shipping',
         'total',
@@ -31,6 +33,7 @@ class Order extends Model
 
     protected $casts = [
         'subtotal' => 'decimal:2',
+        'discount' => 'decimal:2',
         'shipping' => 'decimal:2',
         'total' => 'decimal:2',
     ];
@@ -45,8 +48,35 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * هل ما زال الطلب داخل مدة الإلغاء المسموحة للعميل؟
+     */
+    public function isWithinCancelWindow(): bool
+    {
+        if ($this->created_at === null) {
+            return false;
+        }
+
+        $minutes = (int) config('store.orders.cancel_window_minutes', 60);
+
+        return $this->created_at->greaterThanOrEqualTo(now()->subMinutes($minutes));
+    }
+
+    public function canBeCancelledBy(?User $user): bool
+    {
+        return $user !== null
+            && (int) $this->user_id === (int) $user->id
+            && $this->status === 'pending'
+            && $this->isWithinCancelWindow();
+    }
+
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        $key = 'ui.status.'.$this->status;
+        $translated = __($key);
+
+        return $translated === $key
+            ? (self::STATUSES[$this->status] ?? $this->status)
+            : $translated;
     }
 }

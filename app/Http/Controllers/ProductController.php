@@ -6,7 +6,9 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
+use App\Models\Wishlist;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -35,8 +37,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->with('category')
             ->when($name !== '', function ($query) use ($name) {
-                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $name);
-                $query->where('name', 'like', '%'.$escaped.'%');
+                $query->search($name);
             })
             ->when(filled($categoryId) && is_numeric($categoryId), function ($query) use ($categoryId) {
                 $query->where('category_id', (int) $categoryId);
@@ -67,9 +68,17 @@ class ProductController extends Controller
      */
     public function show(Product $product): View
     {
-        $product->load('category');
+        $product->load(['category', 'images', 'approvedReviews.user']);
 
-        return view('products.show', ['product' => $product]);
+        return view('products.show', [
+            'product' => $product,
+            'reviews' => $product->approvedReviews,
+            'averageRating' => round((float) $product->approvedReviews->avg('rating'), 1),
+            'inWishlist' => Wishlist::query()
+                ->where('user_id', auth()->id())
+                ->where('product_id', $product->id)
+                ->exists(),
+        ]);
     }
 
     /**
@@ -99,9 +108,13 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $gallery = $data['images'] ?? [];
+        unset($data['images']);
+
         $data['image'] = $this->storeImage($request->file('image'));
 
         $product = Product::create($data);
+        $this->storeGallery($product, $gallery);
 
         return redirect()
             ->route('admin.products.index')
@@ -118,6 +131,9 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
         $data = $request->validated();
+        $gallery = $data['images'] ?? [];
+        unset($data['images']);
+
         $oldImage = $product->image;
         $newImage = null;
 
@@ -127,6 +143,7 @@ class ProductController extends Controller
         }
 
         $product->update($data);
+        $this->storeGallery($product, $gallery);
 
         if ($newImage && $oldImage) {
             $this->deleteImage($oldImage);
@@ -142,12 +159,53 @@ class ProductController extends Controller
         $name = $product->name;
         $image = $product->image;
 
+        $product->load('images');
+
+        foreach ($product->images as $galleryImage) {
+            $this->deleteImage($galleryImage->path);
+        }
+
         $product->delete();
         $this->deleteImage($image);
 
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'تم حذف المنتج «'.$name.'» بنجاح.');
+    }
+
+    /**
+     * حذف صورة واحدة من معرض المنتج.
+     */
+    public function destroyImage(Product $product, ProductImage $image): RedirectResponse
+    {
+        abort_unless((int) $image->product_id === (int) $product->id, 404);
+
+        $this->deleteImage($image->path);
+        $image->delete();
+
+        return redirect()
+            ->route('admin.products.edit', $product)
+            ->with('success', 'تم حذف الصورة من معرض «'.$product->name.'».');
+    }
+
+    /**
+     * @param  array<int, \Illuminate\Http\UploadedFile|null>  $files
+     */
+    private function storeGallery(Product $product, array $files): void
+    {
+        $order = (int) $product->images()->max('sort_order');
+
+        foreach ($files as $file) {
+            if (! $file instanceof UploadedFile) {
+                continue;
+            }
+
+            ProductImage::create([
+                'product_id' => $product->id,
+                'path' => $this->storeImage($file),
+                'sort_order' => ++$order,
+            ]);
+        }
     }
 
     /**

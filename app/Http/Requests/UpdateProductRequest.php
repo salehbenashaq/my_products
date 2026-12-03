@@ -19,10 +19,14 @@ class UpdateProductRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'description_en' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'images' => ['nullable', 'array', 'max:6'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -42,6 +46,9 @@ class UpdateProductRequest extends FormRequest
             'image.image' => 'الملف المرفوع يجب أن يكون صورة.',
             'image.mimes' => 'صيغة الصورة يجب أن تكون JPG أو PNG أو WEBP.',
             'image.max' => 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت.',
+            'images.max' => 'يمكن إضافة 6 صور إضافية كحد أقصى.',
+            'images.*.image' => 'كل ملف في المعرض يجب أن يكون صورة.',
+            'images.*.max' => 'حجم كل صورة في المعرض يجب ألا يتجاوز 2 ميجابايت.',
         ];
     }
 

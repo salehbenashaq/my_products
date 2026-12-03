@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\User;
 
 /**
- * سلة مشتريات محفوظة في الجلسة (بدون جداول إضافية).
- * تُخزَّن الكميات بالشكل [product_id => quantity] وتُحلّ المنتجات عند القراءة.
+ * سلة مشتريات واحدة لكل مستخدم، محفوظة في جدول cart_items.
+ *
+ * يستخدمها الموقع والـ API معًا، فلا توجد سلتان مختلفتان بعد اليوم.
+ * للزوار غير المسجّلين (لا يوجد مستخدم) يبقى الاحتياط في الجلسة كما كان.
  */
 class Cart
 {
@@ -18,11 +22,32 @@ class Cart
 
     private const MAX_QUANTITY = 99;
 
+    public function __construct(private ?User $user = null)
+    {
+    }
+
+    public static function forUser(?User $user): self
+    {
+        return new self($user);
+    }
+
     /**
      * @return array<int, int>
      */
     public function contents(): array
     {
+        $userId = $this->userId();
+
+        if ($userId !== null) {
+            return CartItem::query()
+                ->where('user_id', $userId)
+                ->pluck('quantity', 'product_id')
+                ->mapWithKeys(fn ($quantity, $productId) => [
+                    (int) $productId => min(self::MAX_QUANTITY, (int) $quantity),
+                ])
+                ->all();
+        }
+
         $raw = session()->get(self::SESSION_KEY, []);
 
         if (! is_array($raw)) {
@@ -45,36 +70,86 @@ class Cart
 
     public function add(int $productId, int $quantity = 1): void
     {
+        $quantity = max(1, $quantity);
+        $userId = $this->userId();
+
+        if ($userId !== null) {
+            $item = CartItem::firstOrNew([
+                'user_id' => $userId,
+                'product_id' => $productId,
+            ]);
+
+            $item->quantity = min(self::MAX_QUANTITY, (int) ($item->quantity ?? 0) + $quantity);
+            $item->save();
+
+            return;
+        }
+
         $items = $this->contents();
         $current = $items[$productId] ?? 0;
-        $items[$productId] = min(self::MAX_QUANTITY, $current + max(1, $quantity));
+        $items[$productId] = min(self::MAX_QUANTITY, $current + $quantity);
 
-        $this->save($items);
+        $this->saveSession($items);
     }
 
     public function update(int $productId, int $quantity): void
     {
-        $items = $this->contents();
-
         if ($quantity <= 0) {
-            unset($items[$productId]);
-        } else {
-            $items[$productId] = min(self::MAX_QUANTITY, $quantity);
+            $this->remove($productId);
+
+            return;
         }
 
-        $this->save($items);
+        $quantity = min(self::MAX_QUANTITY, $quantity);
+        $userId = $this->userId();
+
+        if ($userId !== null) {
+            CartItem::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'product_id' => $productId,
+                ],
+                ['quantity' => $quantity]
+            );
+
+            return;
+        }
+
+        $items = $this->contents();
+        $items[$productId] = $quantity;
+
+        $this->saveSession($items);
     }
 
     public function remove(int $productId): void
     {
+        $userId = $this->userId();
+
+        if ($userId !== null) {
+            CartItem::query()
+                ->where('user_id', $userId)
+                ->where('product_id', $productId)
+                ->delete();
+
+            return;
+        }
+
         $items = $this->contents();
         unset($items[$productId]);
 
-        $this->save($items);
+        $this->saveSession($items);
     }
 
     public function clear(): void
     {
+        $userId = $this->userId();
+
+        if ($userId !== null) {
+            CartItem::query()->where('user_id', $userId)->delete();
+
+            return;
+        }
+
         session()->forget(self::SESSION_KEY);
     }
 
@@ -199,23 +274,22 @@ class Cart
 
         $missing = array_values(array_diff(array_keys($items), $existing));
 
-        if ($missing === []) {
-            return [];
-        }
-
         foreach ($missing as $id) {
-            unset($items[$id]);
+            $this->remove($id);
         }
-
-        $this->save($items);
 
         return $missing;
+    }
+
+    private function userId(): ?int
+    {
+        return $this->user?->id ?? auth()->id();
     }
 
     /**
      * @param  array<int, int>  $items
      */
-    private function save(array $items): void
+    private function saveSession(array $items): void
     {
         if ($items === []) {
             session()->forget(self::SESSION_KEY);

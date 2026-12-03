@@ -4078,3 +4078,117 @@ textarea {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ─── إحصاءات اللوحة ─────────────────────────────────────────── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stats-grid .stat {
+    padding-inline: 20px;
+}
+
+.stat__hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--taupe);
+}
+
+.stat__hint a {
+    color: var(--gold-ink);
+    text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ─── معرض صور المنتج ───────────────────────────────────────── */
+.product-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+    width: 100%;
+}
+
+.product-gallery__item {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    background: var(--ivory);
+    padding: 0;
+    margin: 0;
+}
+
+.product-gallery__item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.product-gallery--admin {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.product-gallery--admin .product-gallery__item {
+    display: grid;
+    gap: 6px;
+    padding: 6px;
+}
+
+/* ─── تقييمات المنتج ────────────────────────────────────────── */
+.product-reviews {
+    margin-top: 28px;
+}
+
+.review-list {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.review {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+    background: var(--ivory);
+}
+
+.review__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.review__stars {
+    color: var(--gold-ink);
+    letter-spacing: 1px;
+}
+
+.review p {
+    margin: 0;
+    color: var(--ink-3);
+}
+
+.review-form {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+}

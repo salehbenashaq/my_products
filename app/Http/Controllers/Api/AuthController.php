@@ -28,11 +28,15 @@ class AuthController extends Controller
 
         $device = $request->string('device_name')->trim()->toString();
 
-        $token = $user->createToken($device !== '' ? $device : 'api-token')->plainTextToken;
+        // الصلاحيات تُحدَّد في الخادم من دور المستخدم، ولا يستطيع العميل طلب صلاحية إدارة.
+        $abilities = $user->isAdmin() ? ['buyer', 'admin'] : ['buyer'];
+
+        $token = $user->createToken($device !== '' ? $device : 'api-token', $abilities)->plainTextToken;
 
         return response()->json([
             'token' => $token,
             'token_type' => 'Bearer',
+            'abilities' => $abilities,
             'user' => new UserResource($user),
         ], 201);
     }

@@ -1,24 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'طلباتي — معرض صالح وبابقي')
+@section('title', __('ui.orders.title'))
 
 @section('content')
     <section class="cart-page orders-page">
         <div class="container">
             <div class="orders-shell">
                 <header class="cart-head">
-                    <span class="eyebrow">حسابي</span>
-                    <h1 class="page-title">طلباتي</h1>
-                    <p>تابع حالة كل طلب سابق، واطّلع على تفاصيله وقطعه.</p>
+                    <span class="eyebrow">{{ __('ui.orders.eyebrow') }}</span>
+                    <h1 class="page-title">{{ __('ui.orders.heading') }}</h1>
+                    <p>{{ __('ui.orders.lead') }}</p>
                 </header>
 
                 @if($orders->isEmpty())
                     <div class="empty">
                         <span class="empty__icon" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
-                        <h2>لا توجد طلبات بعد</h2>
-                        <p>لم تُكمل أي طلب حتى الآن. ابدأ من المجموعة واختر ما يناسبك.</p>
+                        <h2>{{ __('ui.orders.empty') }}</h2>
+                        <p>{{ __('ui.orders.empty_hint') }}</p>
                         <div class="btn-row btn-row--center">
-                            <a href="{{ route('products.index') }}" class="btn btn--gold">تصفّح المجموعة</a>
+                            <a href="{{ route('products.index') }}" class="btn btn--gold">{{ __('ui.common.browse_collection') }}</a>
                         </div>
                     </div>
                 @else
@@ -39,7 +39,7 @@
                                     <span class="badge {{ $tone }}">{{ $order->statusLabel() }}</span>
 
                                     <time class="order-row__date" datetime="{{ $order->created_at?->toDateString() }}">
-                                        {{ $order->created_at?->locale('ar')->translatedFormat('j F Y') }}
+                                        {{ $order->created_at?->locale(app()->getLocale())->translatedFormat('j F Y') }}
                                     </time>
                                 </header>
 
@@ -52,22 +52,22 @@
                                     @endforeach
 
                                     @if($order->items->count() > 4)
-                                        <span class="order-chip order-chip--more">+{{ $order->items->count() - 4 }} قطع أخرى</span>
+                                        <span class="order-chip order-chip--more">{{ __('ui.orders.more_items', ['count' => $order->items->count() - 4]) }}</span>
                                     @endif
                                 </div>
 
                                 <footer class="order-row__foot">
                                     <span class="order-row__count">
-                                        {{ $order->items->sum('quantity') }} قطعة
+                                        {{ __('ui.orders.pieces', ['count' => $order->items->sum('quantity')]) }}
                                     </span>
 
                                     <span class="order-row__total">
-                                        الإجمالي
-                                        <strong>{{ \App\Support\Money::format($order->total) }} <small>ريال</small></strong>
+                                        {{ __('ui.common.total') }}
+                                        <strong>{{ \App\Support\Money::format($order->total) }} <small>{{ __('ui.common.currency') }}</small></strong>
                                     </span>
 
                                     <a href="{{ route('orders.show', $order) }}" class="btn btn--outline btn--sm">
-                                        تفاصيل الطلب
+                                        {{ __('ui.orders.details') }}
                                         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                                     </a>
                                 </footer>

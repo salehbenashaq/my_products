@@ -33,6 +33,12 @@
                         @error('name')<span class="field__error">{{ $message }}</span>@enderror
                     </div>
                     <div class="field field--full">
+                        <label for="name_en">اسم الفئة بالإنجليزية <span class="label-optional">(اختياري)</span></label>
+                        <input id="name_en" type="text" name="name_en" class="input @error('name_en') is-invalid @enderror"
+                               value="{{ old('name_en') }}" maxlength="255" placeholder="Perfumes" dir="ltr">
+                        @error('name_en')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field field--full">
                         <div class="form-actions">
                             <button type="submit" class="btn btn--gold">
                                 <i class="fas fa-check" aria-hidden="true"></i> حفظ الفئة

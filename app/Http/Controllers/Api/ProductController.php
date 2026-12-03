@@ -31,8 +31,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->with('category')
             ->when($name !== '', function ($query) use ($name) {
-                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $name);
-                $query->where('name', 'like', '%'.$escaped.'%');
+                $query->search($name);
             })
             ->when(filled($categoryId) && is_numeric($categoryId), function ($query) use ($categoryId) {
                 $query->where('category_id', (int) $categoryId);

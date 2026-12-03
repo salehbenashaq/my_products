@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\CheckoutInProgressException;
 use App\Exceptions\InsufficientStockException;
+use App\Exceptions\InvalidCouponException;
 use App\Models\Order;
 use App\Services\Cart;
 use App\Services\OrderPlacer;
+use App\Services\OrderStatusUpdater;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -15,8 +17,11 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private Cart $cart, private OrderPlacer $orders)
-    {
+    public function __construct(
+        private Cart $cart,
+        private OrderPlacer $orders,
+        private OrderStatusUpdater $statuses,
+    ) {
     }
 
     public function create(): View|RedirectResponse
@@ -24,7 +29,7 @@ class CheckoutController extends Controller
         if ($this->cart->isEmpty()) {
             return redirect()
                 ->route('cart.index')
-                ->with('info', 'سلتك فارغة، أضف قطعة واحدة على الأقل قبل إتمام الطلب.');
+                ->with('info', __('ui.messages.cart_empty'));
         }
 
         if ($this->cart->shortages() !== []) {
@@ -52,28 +57,29 @@ class CheckoutController extends Controller
             'city' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'coupon_code' => ['nullable', 'string', 'max:50'],
             'checkout_token' => ['required', 'string', 'min:16', 'max:64'],
         ], [
-            'customer_name.required' => 'الاسم مطلوب.',
-            'phone.required' => 'رقم الجوال مطلوب.',
-            'city.required' => 'المدينة مطلوبة.',
-            'address.required' => 'العنوان مطلوب.',
+            'customer_name.required' => __('ui.validation.customer_name'),
+            'phone.required' => __('ui.validation.phone'),
+            'city.required' => __('ui.validation.city'),
+            'address.required' => __('ui.validation.address'),
         ]);
 
         $token = (string) $data['checkout_token'];
         unset($data['checkout_token']);
 
-        if ($this->cart->isEmpty()) {
-            return redirect()
-                ->route('cart.index')
-                ->with('error', 'سلتك فارغة، أضف قطعة قبل تأكيد الطلب.');
-        }
-
-        // استهلاك الرمز مرة واحدة: إن سبق إرساله فالطلب الأول هو المعتمد.
+        // استهلاك الرمز مرة واحدة أولًا: إعادة إرسال النموذج نفسه لا تُنشئ طلبًا ثانيًا.
         if (! Cache::add('checkout:token:'.$token, 1, 3600)) {
             return redirect()
                 ->route('orders.index')
-                ->with('info', 'تم استلام هذا الطلب مسبقًا، ولم يُنشأ طلب جديد.');
+                ->with('info', __('ui.messages.order_duplicate'));
+        }
+
+        if ($this->cart->isEmpty()) {
+            return redirect()
+                ->route('cart.index')
+                ->with('error', __('ui.messages.cart_empty_confirm'));
         }
 
         try {
@@ -90,13 +96,21 @@ class CheckoutController extends Controller
 
             return redirect()
                 ->route('cart.index')
-                ->with('error', $e->getMessage().' راجع السلة وعدّل الكميات ثم أعد المحاولة.');
+                ->with('error', __('ui.messages.stock_retry', ['message' => $e->getMessage()]));
         } catch (CheckoutInProgressException $e) {
             Cache::forget('checkout:token:'.$token);
 
             return redirect()
                 ->route('cart.index')
                 ->with('info', $e->getMessage());
+        } catch (InvalidCouponException $e) {
+            // الرمز يعود صالحًا: العميل يحتاج إدخال كود آخر بدل أن يفقد سلته.
+            Cache::forget('checkout:token:'.$token);
+
+            return redirect()
+                ->route('checkout.create')
+                ->withErrors(['coupon_code' => $e->getMessage()])
+                ->withInput();
         }
 
         $this->cart->clear();
@@ -106,7 +120,27 @@ class CheckoutController extends Controller
 
         return redirect()
             ->route('orders.show', $order)
-            ->with('success', 'تم استلام طلبك رقم #'.$order->id.' بنجاح.');
+            ->with('success', __('ui.messages.order_received', ['id' => $order->id]));
+    }
+
+    /**
+     * إلغاء العميل لطلبه بنفسه داخل المدة المسموحة، مع إعادة المخزون.
+     */
+    public function cancel(Order $order): RedirectResponse
+    {
+        abort_unless((int) $order->user_id === (int) auth()->id(), 403);
+
+        if (! $order->canBeCancelledBy(auth()->user())) {
+            return redirect()
+                ->route('orders.show', $order)
+                ->with('error', __('ui.messages.cancel_not_allowed'));
+        }
+
+        $this->statuses->update($order, 'cancelled');
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('success', __('ui.messages.order_cancelled'));
     }
 
     public function index(): View

@@ -21,7 +21,7 @@ class CartController extends Controller
         if ($removed !== []) {
             session()->now(
                 'info',
-                'حُذفت من سلتك '.count($removed).' قطعة لم تعد متوفرة في المتجر.'
+                __('ui.messages.cart_pruned', ['count' => count($removed)])
             );
         }
 
@@ -49,7 +49,7 @@ class CartController extends Controller
 
         $this->cart->add($product->id, (int) ($validated['quantity'] ?? 1));
 
-        return back()->with('success', 'تمت إضافة «'.$product->name.'» إلى السلة.');
+        return back()->with('success', __('ui.messages.added_to_cart', ['name' => $product->displayName()]));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -70,7 +70,7 @@ class CartController extends Controller
 
         return redirect()
             ->route('cart.index')
-            ->with('success', 'تم تحديث كمية «'.$product->name.'».'); 
+            ->with('success', __('ui.messages.cart_updated', ['name' => $product->displayName()]));
     }
 
     public function remove(Product $product): RedirectResponse
@@ -79,7 +79,7 @@ class CartController extends Controller
 
         return redirect()
             ->route('cart.index')
-            ->with('success', 'تمت إزالة «'.$product->name.'» من السلة.');
+            ->with('success', __('ui.messages.cart_removed', ['name' => $product->displayName()]));
     }
 
     public function clear(): RedirectResponse
@@ -88,7 +88,7 @@ class CartController extends Controller
 
         return redirect()
             ->route('cart.index')
-            ->with('success', 'تم إفراغ السلة.');
+            ->with('success', __('ui.messages.cart_cleared'));
     }
 
     private function insufficientStockMessage(Product $product): string
@@ -96,7 +96,7 @@ class CartController extends Controller
         $stock = (int) $product->stock;
 
         return $stock > 0
-            ? 'المتاح من «'.$product->name.'» هو '.$stock.' فقط.'
-            : 'نفدت كمية «'.$product->name.'» حاليًا.';
+            ? __('ui.messages.available_only', ['name' => $product->displayName(), 'stock' => $stock])
+            : __('ui.messages.sold_out', ['name' => $product->displayName()]);
     }
 }

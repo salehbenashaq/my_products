@@ -55,6 +55,15 @@ class CheckoutRaceTest extends TestCase
         ];
     }
 
+    private function fillCart(User $user, int $productId, int $quantity): void
+    {
+        CartItem::create([
+            'user_id' => $user->id,
+            'product_id' => $productId,
+            'quantity' => $quantity,
+        ]);
+    }
+
     private function apiCheckout(User $user, string $productId, int $quantity, ?string $idempotencyKey = null)
     {
         Sanctum::actingAs($user);
@@ -79,9 +88,9 @@ class CheckoutRaceTest extends TestCase
         $user = $this->makeUser();
         $product = $this->makeProduct(5);
 
-        $response = $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 1]])
-            ->get(route('checkout.create'));
+        $this->fillCart($user, $product->id, 1);
+
+        $response = $this->actingAs($user)->get(route('checkout.create'));
 
         $response->assertOk();
         $this->assertSame(40, strlen((string) session('checkout.token')));
@@ -95,14 +104,11 @@ class CheckoutRaceTest extends TestCase
         $token = Str::random(40);
         $payload = $this->shippingData() + ['checkout_token' => $token];
 
-        // كل طلب يحمل نسخة السلة نفسها، تمامًا كالنقر المزدوج أو إعادة الإرسال.
-        $first = $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 2]])
-            ->post(route('checkout.store'), $payload);
+        // النقر المزدوج أو إعادة الإرسال: الطلب نفسه برمز واحد.
+        $this->fillCart($user, $product->id, 2);
 
-        $second = $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 2]])
-            ->post(route('checkout.store'), $payload);
+        $first = $this->actingAs($user)->post(route('checkout.store'), $payload);
+        $second = $this->actingAs($user)->post(route('checkout.store'), $payload);
 
         $first->assertRedirect();
         $second->assertRedirect(route('orders.index'));
@@ -117,8 +123,9 @@ class CheckoutRaceTest extends TestCase
         $user = $this->makeUser();
         $product = $this->makeProduct(5);
 
+        $this->fillCart($user, $product->id, 2);
+
         $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 2]])
             ->post(route('checkout.store'), $this->shippingData() + ['checkout_token' => Str::random(40)])
             ->assertRedirect();
 
@@ -137,8 +144,9 @@ class CheckoutRaceTest extends TestCase
         $user = $this->makeUser();
         $product = $this->makeProduct(5);
 
+        $this->fillCart($user, $product->id, 1);
+
         $this->actingAs($user)
-            ->withSession(['cart.items' => [$product->id => 1]])
             ->post(route('checkout.store'), $this->shippingData())
             ->assertSessionHasErrors('checkout_token');
 
